@@ -15,6 +15,7 @@ public class Ant {
   private int xIndex;
   private int yIndex;
   private final Set<KeyCode> pressedKeys = new HashSet<>();
+  private float vs = 0;
   
   public Ant(int WW, int WH)
   {
@@ -32,9 +33,12 @@ public class Ant {
   }
   public void update(Map map, double ts)
   {
+    if(vs<0.5 && vs > -0.5) vs = 0.0f;
+    else if(vs > 0.5) vs-= 0.2;
+    else if(vs < 0.5) vs+= 0.2;
     float speed = 5.0f;
-    if (pressedKeys.contains(KeyCode.UP))    y -= speed;
-    if (pressedKeys.contains(KeyCode.DOWN))  y += speed;
+    if (pressedKeys.contains(KeyCode.UP))  setVs(-20.0f);
+    if (pressedKeys.contains(KeyCode.DOWN)) setVs(5.0f);
     if (pressedKeys.contains(KeyCode.LEFT))  x -= speed;
     if (pressedKeys.contains(KeyCode.RIGHT)) x += speed;
     
@@ -50,13 +54,14 @@ public class Ant {
       map.mapData.get(yIndex).set(xIndex, 0);
     }
     try{
-      if(map.mapData.get(yIndex+1).get(xIndex) == 0 && map.mapData.get(yIndex-1).get(xIndex) == 0)
+      if(map.mapData.get(yIndex+1).get(xIndex) == 0)
       {
-        y+=speed*2;
+        setVs(5);
       }
     }catch(IndexOutOfBoundsException error)
     {
     }
+    y+=vs;
   }
   private void goUp(Map map, double th)
   {
@@ -67,4 +72,8 @@ public class Ant {
   }
     public float getX() {return x;}
     public float getY() {return y;}
+  private void setVs(float n)
+  {
+    vs = n;
+  }
 }
